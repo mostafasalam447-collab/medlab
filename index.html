@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Laboratory Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c0392b;
+    --dark-red: #922b21;
+    --light-red: #f9ebea;
+    --gold: #d4a017;
+    --dark: #1a1a2e;
+    --mid: #2c2c54;
+    --gray: #f4f4f4;
+    --white: #ffffff;
+    --correct: #1e8449;
+    --wrong: #c0392b;
+    --new-badge: #2471a3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0f0f1a;
+    color: #eee;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #922b21 0%, #1a1a2e 60%);
+    padding: 40px 20px 30px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 50%, rgba(192,57,43,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  header h1 {
+    font-family: 'Crimson Pro', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--white);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #ccc;
+    font-size: 0.95rem;
+  }
+
+  .score-bar {
+    background: #16213e;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    border-bottom: 1px solid #2a2a4a;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-item .val {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .score-item .lbl {
+    font-size: 0.7rem;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px 20px;
+    background: #12122a;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #aaa;
+  }
+
+  .badge-pdf {
+    background: var(--dark-red);
+    color: white;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-new {
+    background: var(--new-badge);
+    color: white;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .quiz-container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 30px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .section-title {
+    font-family: 'Crimson Pro', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    border-left: 4px solid var(--gold);
+    padding-left: 14px;
+    margin-top: 10px;
+  }
+
+  .question-card {
+    background: #16213e;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid #2a2a4a;
+    transition: box-shadow 0.3s;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .question-card:hover {
+    box-shadow: 0 4px 24px rgba(192,57,43,0.15);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    background: var(--red);
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    min-width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #e8e8e8;
+    flex: 1;
+  }
+
+  .q-source {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .option-btn {
+    background: #0f0f1a;
+    border: 1.5px solid #2a2a4a;
+    color: #ddd;
+    padding: 12px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.92rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--red);
+    background: #1e0f0f;
+    color: white;
+  }
+
+  .option-btn .opt-letter {
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 20px;
+  }
+
+  .option-btn.correct {
+    background: #0d3322;
+    border-color: var(--correct);
+    color: #7dcea0;
+  }
+
+  .option-btn.wrong {
+    background: #3b0f0f;
+    border-color: var(--wrong);
+    color: #f1948a;
+  }
+
+  .option-btn.reveal-correct {
+    background: #0d3322;
+    border-color: var(--correct);
+    color: #7dcea0;
+    opacity: 0.7;
+  }
+
+  .option-btn:disabled {
+    cursor: not-allowed;
+  }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.correct {
+    background: #0d3322;
+    border-left: 4px solid var(--correct);
+    color: #7dcea0;
+    display: block;
+  }
+
+  .feedback.wrong {
+    background: #3b0f0f;
+    border-left: 4px solid var(--wrong);
+    color: #f1948a;
+    display: block;
+  }
+
+  .results-panel {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 36px 24px;
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .results-panel h2 {
+    font-family: 'Crimson Pro', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .big-score {
+    font-size: 4rem;
+    font-weight: 700;
+    color: white;
+    margin: 10px 0;
+  }
+
+  .big-score span {
+    font-size: 1.5rem;
+    color: #aaa;
+  }
+
+  .score-grade {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+
+  .restart-btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 10px;
+  }
+
+  .restart-btn:hover {
+    background: var(--dark-red);
+    transform: scale(1.04);
+  }
+
+  .progress-wrap {
+    background: #0f0f1a;
+    height: 5px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width 0.4s ease;
+    border-radius: 3px;
+  }
+
+  @media(max-width:600px){
+    .score-bar { gap: 20px; padding: 12px; }
+    .q-text { font-size: 0.93rem; }
+    .option-btn { font-size: 0.85rem; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 Medical Laboratory Quiz</h1>
+  <p>Introduction to Medical Laboratory Practical — 1st Year, 2nd Term</p>
+</header>
+
+<div class="score-bar">
+  <div class="score-item">
+    <div class="val" id="scoreCorrect">0</div>
+    <div class="lbl">Correct</div>
+  </div>
+  <div class="score-item">
+    <div class="val" id="scoreWrong">0</div>
+    <div class="lbl">Wrong</div>
+  </div>
+  <div class="score-item">
+    <div class="val" id="scoreTotal">0</div>
+    <div class="lbl">Answered</div>
+  </div>
+  <div class="score-item" style="min-width:120px;">
+    <div class="progress-wrap"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="lbl" style="margin-top:4px;" id="progressText">0 / 0</div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="badge-pdf">PDF</span> Question from the lecture</div>
+  <div class="legend-item"><span class="badge-new">NEW</span> Extra practice question</div>
+</div>
+
+<div class="quiz-container" id="quizContainer"></div>
+
+<script>
+const questions = [
+
+  // ── SECTION: LAB BASICS ──────────────────────────────────────────
+  { section: "Lab Basics & Functions" },
+
+  {
+    q: "Which of the following is NOT a function of a lab test?",
+    opts: ["Screen for disease", "Confirm or exclude a diagnosis", "Prescribe medication directly", "Monitor effectiveness of treatment"],
+    ans: 2, source: "new",
+    exp: "Lab tests screen, confirm/exclude diagnosis, assess severity, and monitor treatment. Prescribing medication is the doctor's role."
+  },
+  {
+    q: "Surgical Pathology is used to examine:",
+    opts: ["Blood and urine samples", "Tissue samples removed during surgery", "Stool and sputum", "Blood gases"],
+    ans: 1, source: "new",
+    exp: "Surgical Pathology studies tissue samples removed during surgery, used for examination of inflammations and cancer."
+  },
+  {
+    q: "Clinical Pathology examines:",
+    opts: ["Tissue biopsies only", "Blood and other body fluids like urine, stool, and sputum", "X-rays and MRI results", "Genetic mutations only"],
+    ans: 1, source: "new",
+    exp: "Clinical Pathology is used to examine blood and other body fluids like urine, stool, and sputum."
+  },
+  {
+    q: "Which lab unit is responsible for CBC and ESR tests?",
+    opts: ["Biochemistry", "Microbiology", "Hematology", "Parasitology"],
+    ans: 2, source: "new",
+    exp: "Hematology unit handles CBC, ESR, and coagulation tests."
+  },
+  {
+    q: "PCR and genetic testing are performed in which lab unit?",
+    opts: ["Endocrinology", "Molecular Biology", "Microbiology", "Blood Bank"],
+    ans: 1, source: "new",
+    exp: "Molecular Biology handles PCR and genetic testing."
+  },
+
+  // ── SECTION: LAB WORKFLOW ──────────────────────────────────────────
+  { section: "Lab Workflow & Reception" },
+
+  {
+    q: "What is the correct order of the medical laboratory workflow?",
+    opts: [
+      "Analytical → Pre-analytical → Post-analytical",
+      "Post-analytical → Analytical → Pre-analytical",
+      "Pre-analytical → Analytical → Post-analytical",
+      "Reception → Analytical → Pre-analytical"
+    ],
+    ans: 2, source: "new",
+    exp: "The correct order is Pre-analytical (reception, registration, labeling) → Analytical (testing) → Post-analytical (result entry, review, reporting)."
+  },
+  {
+    q: "The pre-analytical stage includes:",
+    opts: ["Lab testing using equipment", "Result entry and reporting", "Reception, registration, and sample labeling", "Interpretation by physician"],
+    ans: 2, source: "new",
+    exp: "The pre-analytical stage includes reception, registration, and sample labeling."
+  },
+  {
+    q: "Which stage has the highest frequency of errors with high risk for patients?",
+    opts: ["Analytical stage", "Post-analytical stage", "Pre-pre-analytical stage", "Reporting stage"],
+    ans: 2, source: "new",
+    exp: "The pre-pre-analytical phase (outside the lab) has the highest frequency of errors and highest risk for patients."
+  },
+
+  // ── SECTION: CASES FROM PDF ──────────────────────────────────────────
+  { section: "Cases — Request Form & Patient Data" },
+
+  {
+    q: "Case 1: You receive a test request form with the following:\n• Name: Ahmed\n• Age: 45\n• Sex: Male\n• Test: CBC\n\nWhat is the most serious problem here?",
+    opts: ["The name is short", "The age is incorrect", "No tests are listed", "Barcode is used"],
+    ans: 0, source: "pdf",
+    exp: "The full name must be at least 3-4 words (not less than that). 'Ahmed' is only one name, which is insufficient for proper patient identification."
+  },
+  {
+    q: "Case 2: You receive a test request form with the following:\n• Name: Ahmed Ahmed Mohammed Ahmed\n• Age: 5\n• Sex: Male\n• Test: not defined\n\nWhat is the most serious problem here?",
+    opts: ["The name is short", "The age is incorrect", "No tests are listed", "Barcode is used"],
+    ans: 2, source: "pdf",
+    exp: "The test request is not defined, so we don't know what to test for. The name is complete (4 names) and the age can be 5 years old."
+  },
+  {
+    q: "Case 3: You receive a test request form with the following:\n• Name: Ola Ahmed Ali Hassan\n• Age: 40\n• Sex: Female\n• Test: PT\n• Clinical History: Missed\n\nWhat is the problem here?",
+    opts: ["The name is short", "The age is incorrect", "No medical history is listed", "Barcode is used"],
+    ans: 2, source: "pdf",
+    exp: "Clinical history is essential especially for PT (Prothrombin Time) as clotting history (e.g., anticoagulant use) affects interpretation."
+  },
+
+  // ── SECTION: TEST PRECAUTIONS ──────────────────────────────────────────
+  { section: "Test Precautions & Cases" },
+
+  {
+    q: "Case 4: What is the required fasting period before performing a Fasting Blood Sugar test?",
+    opts: ["4 hours", "8 hours", "18 hours", "24 hours"],
+    ans: 1, source: "pdf",
+    exp: "Fasting Blood Sugar (FBS) requires 6–8 hours of fasting. Only water is permitted during fasting."
+  },
+  {
+    q: "Case 4: What is the required time after eating a meal to perform the Postprandial Blood Sugar test?",
+    opts: ["1 hour", "2 hours", "3 hours", "5 hours"],
+    ans: 1, source: "pdf",
+    exp: "Postprandial Blood Sugar is measured 2 hours after eating. The 2 hours are calculated from the BEGINNING of the meal, and the meal must be completed within 10 minutes."
+  },
+  {
+    q: "Case 4: Is it preferable to do the Fasting Blood Sugar test in the morning?",
+    opts: ["Yes", "No"],
+    ans: 0, source: "pdf",
+    exp: "Yes, it is preferable to do the fasting blood sugar test in the morning as the patient has been fasting overnight."
+  },
+  {
+    q: "Case 5: What is the required fasting period before performing a Lipid Profile test?",
+    opts: ["6 hours", "8 hours", "10 hours", "12 hours"],
+    ans: 3, source: "pdf",
+    exp: "Lipid Profile requires 12–14 hours of fasting. Only water is permitted during fasting."
+  },
+  {
+    q: "Case 6: What is the correct way to collect a urine sample for a urine culture test?",
+    opts: [
+      "Collect the sample at home in an undefined box",
+      "Collect the sample after eating",
+      "Collect the sample in the morning and avoid antibiotics for 48 hr",
+      "Collect the sample after exercise"
+    ],
+    ans: 2, source: "pdf",
+    exp: "For Culture & Sensitivity: collect in a sterile container, do not take antibiotics for 48 hours, and do not accept samples in unknown bottles or diapers."
+  },
+  {
+    q: "Case 6: What are the conditions required for collecting a stool sample for a stool culture test?",
+    opts: [
+      "Collect the sample at any time of the day",
+      "Collect the sample in a clean, sterile container",
+      "The sample should contain urine",
+      "No need for proper sample collection"
+    ],
+    ans: 1, source: "pdf",
+    exp: "Stool for culture must be collected in a clean sterile container, with no antibiotic use for 48 hours before."
+  },
+  {
+    q: "Case 7: Should the patient avoid eating red meat for 48 hours before the Occult Blood Test in stool?",
+    opts: ["Yes", "No"],
+    ans: 0, source: "pdf",
+    exp: "Yes. The patient should avoid red meat, liver, aspirin, and cortisone for 48 hours before a Fecal Occult Blood Test (FOBT)."
+  },
+  {
+    q: "Case 8: What is the correct procedure for collecting a urine sample (Urinalysis)?",
+    opts: [
+      "Collect the sample at home far from the lab",
+      "Clean the genital area and collect a midstream sample in a sterile container",
+      "Collect the sample in non-sterile cups",
+      "Collect the sample after drinking a large amount of water"
+    ],
+    ans: 1, source: "pdf",
+    exp: "Urinalysis requires a midstream urine sample collected in a sterile container after cleaning the genital area."
+  },
+  {
+    q: "Case 9: If there are two patients with the same name, what should you do?",
+    opts: [
+      "Ignore it and continue working",
+      "Verify the patient's details (e.g., date of birth, ID number) to differentiate between them",
+      "Ignore the sample",
+      "Do not alert the patient"
+    ],
+    ans: 1, source: "pdf",
+    exp: "Always verify by date of birth, national ID number (14 digits), or other details to correctly identify the patient."
+  },
+  {
+    q: "Case 10: If you forgot to record the patient's phone number, what should you do?",
+    opts: [
+      "Do nothing",
+      "Try contacting the patient via email or address",
+      "Continue without the phone number",
+      "Submit the results immediately"
+    ],
+    ans: 1, source: "pdf",
+    exp: "Phone number is important to contact the patient for repeat sampling or critical results. Try to reach them via email or address."
+  },
+  {
+    q: "Case 11: Is it acceptable to submit the results if the patient's age is not recorded?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Age is mandatory because each age group has its own normal reference values."
+  },
+  {
+    q: "Case 12: If the patient refuses to provide medical information or fasting hours, should you continue the registration?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Clinical history and fasting status are essential for accurate test interpretation and patient safety."
+  },
+  {
+    q: "Case 13: If the urine sample is in an unknown container, should you accept the sample?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Samples must be collected in sterile, labeled containers. Unknown containers risk contamination and incorrect results."
+  },
+  {
+    q: "Case 14: If the patient ate red meat before doing an Occult Blood Test in stool, should you accept the sample?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Red meat (and liver, aspirin, cortisone) must be avoided for 48 hours before the test to prevent false-positive results."
+  },
+  {
+    q: "Case 15: If the patient took antibiotics an hour ago, should you accept the stool culture sample?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Antibiotics must not be taken for at least 48 hours before a culture & sensitivity test, otherwise results will be unreliable."
+  },
+  {
+    q: "Case 16: If the barcode on the tube does not have the patient's name, what should you do?",
+    opts: [
+      "Continue working",
+      "Check the patient's details and label the tube correctly",
+      "Ignore the sample",
+      "Do nothing"
+    ],
+    ans: 1, source: "pdf",
+    exp: "Always ensure the tube is correctly labeled with patient name and barcode before processing."
+  },
+  {
+    q: "Case 17: If the patient drank juice before the Lipid Profile test, should you accept the sample?",
+    opts: ["Yes", "No"],
+    ans: 1, source: "pdf",
+    exp: "No. Lipid profile requires strict 12–14 hours fasting. Only water is permitted. Juice contains sugars and fats that affect results."
+  },
+  {
+    q: "Case 18: Fasting Blood Sugar test should be done at least 10 minutes after eating?",
+    opts: ["Yes", "No (6–8 hours)"],
+    ans: 1, source: "pdf",
+    exp: "No. Fasting Blood Sugar requires 6–8 hours of fasting, NOT just 10 minutes."
+  },
+  {
+    q: "Case 18: Postprandial Blood Sugar (2 hours) is taken 2 hours after the END of the meal?",
+    opts: ["Yes", "No (from the beginning of eating)"],
+    ans: 1, source: "pdf",
+    exp: "No. The 2 hours are calculated from the BEGINNING of the meal, not the end. The meal must also be completed within 10 minutes."
+  },
+
+  // ── SECTION: BLOOD SAMPLING ──────────────────────────────────────────
+  { section: "Blood Sampling & Sample Rejection" },
+
+  {
+    q: "Capillary blood contains:",
+    opts: [
+      "Only arterial blood",
+      "Only venous blood",
+      "Arterial and venous blood plus tissue fluid",
+      "Only plasma"
+    ],
+    ans: 2, source: "new",
+    exp: "Capillary blood is a mixture of arterial blood, venous blood, and tissue fluid."
+  },
+  {
+    q: "The tourniquet should be placed at how many cm above the joint?",
+    opts: ["1–2 cm", "3–4 cm", "5–7 cm", "10–12 cm"],
+    ans: 2, source: "new",
+    exp: "The tourniquet is placed 5–7 cm above the joint, and must not be left on for more than 1 minute."
+  },
+  {
+    q: "Which of the following is a reason for sample rejection?",
+    opts: [
+      "Sample collected in an EDTA tube",
+      "Hemolysis due to vigorous shaking of the tube",
+      "Sample collected in the morning",
+      "Using a tourniquet during collection"
+    ],
+    ans: 1, source: "new",
+    exp: "Criteria for rejection include: clotted sample in anticoagulant tube, insufficient volume, and hemolysis (caused by difficult draw, prolonged tourniquet, small needle, or shaking)."
+  },
+  {
+    q: "Which vein is most commonly used for blood collection?",
+    opts: ["Femoral vein", "Jugular vein", "Median cubital vein", "Radial vein"],
+    ans: 2, source: "new",
+    exp: "The Median cubital and cephalic veins are used most commonly for venipuncture."
+  },
+  {
+    q: "Which sites should be AVOIDED during blood sampling?",
+    opts: [
+      "Median cubital vein",
+      "Cephalic vein",
+      "Sites with hematoma, scars or IV therapy",
+      "Both arms equally"
+    ],
+    ans: 2, source: "new",
+    exp: "Avoid: intravenous therapy sites, extensive scars/burns, and hematoma areas."
+  },
+
+  // ── SECTION: BLOOD SPECIMENS ──────────────────────────────────────────
+  { section: "Blood Specimens: Whole Blood, Serum & Plasma" },
+
+  {
+    q: "Whole blood must be collected in:",
+    opts: [
+      "A plain red tube",
+      "An anticoagulant tube (EDTA, Heparin, Citrate)",
+      "A gel separator tube",
+      "Any available tube"
+    ],
+    ans: 1, source: "new",
+    exp: "Whole blood must be collected in an anticoagulant tube (EDTA, Heparin, or Citrate) to prevent clotting."
+  },
+  {
+    q: "Which tests use Whole Blood collected in EDTA?",
+    opts: ["LFT, KFT", "CBC, HbA1C, ESR, Blood Group", "PT, PTT, D-dimer", "Culture & Sensitivity"],
+    ans: 1, source: "new",
+    exp: "CBC, HbA1C, Blood Group/Rh, and ESR all use whole blood collected in EDTA tubes."
+  },
+  {
+    q: "Serum is obtained by:",
+    opts: [
+      "Centrifuging blood from an anticoagulant tube",
+      "Allowing blood to clot at 37°C for 20–30 min then centrifuging",
+      "Shaking the blood tube vigorously",
+      "Collecting capillary blood directly"
+    ],
+    ans: 1, source: "new",
+    exp: "For serum: allow blood to clot at 37°C for 20–30 minutes, then centrifuge and transfer the clear serum to a clean tube."
+  },
+  {
+    q: "Serum is different from plasma because serum:",
+    opts: [
+      "Contains clotting factors",
+      "Contains red blood cells",
+      "Does NOT contain clotting factors (fibrinogen removed during clotting)",
+      "Is collected from EDTA tubes"
+    ],
+    ans: 2, source: "new",
+    exp: "Serum is separated from CLOTTED blood, so clotting factors (like fibrinogen) are absent. Plasma is from anticoagulated blood and still contains clotting factors."
+  },
+  {
+    q: "Which tests use Plasma separated from a Citrate tube?",
+    opts: ["CBC, HbA1C", "PT, PTT, D-dimer, ACTH", "LFT, KFT", "Culture & Sensitivity"],
+    ans: 1, source: "new",
+    exp: "PT, PTT, D-dimer, and ACTH use plasma from citrate tubes. ESR also uses whole blood in citrate."
+  },
+
+  // ── SECTION: BLOOD TUBES ──────────────────────────────────────────
+  { section: "Blood Tubes & Anticoagulants" },
+
+  {
+    q: "In vacuum (pre-evacuated) blood collection tubes, what is the cap color of the EDTA tube?",
+    opts: ["Red", "Green", "Lavender (purple)", "Gray"],
+    ans: 2, source: "new",
+    exp: "In vacuum tubes: EDTA = Lavender/Purple cap. In non-vacuum tubes: EDTA = Green cap."
+  },
+  {
+    q: "The Gray cap vacuum tube contains which additive?",
+    opts: ["Heparin", "Sodium Citrate", "Sodium Fluoride (NaF) for glucose", "EDTA"],
+    ans: 2, source: "new",
+    exp: "Gray cap = Sodium Fluoride (NaF) = Glucose tube. It inhibits glycolysis and preserves glucose up to 3 days."
+  },
+  {
+    q: "For PT and PTT tests, the blood to sodium citrate ratio is:",
+    opts: ["1:1", "4:1", "9:1", "1:9"],
+    ans: 2, source: "pdf",
+    exp: "For PT/PTT: blood 9 parts : sodium citrate 1 part (9:1), which means 1.8 ml blood + 200 µl citrate."
+  },
+  {
+    q: "For ESR test, the blood to sodium citrate ratio is:",
+    opts: ["9:1", "4:1", "1:1", "1:4"],
+    ans: 1, source: "pdf",
+    exp: "For ESR: blood 4 parts : sodium citrate 1 part (4:1), which means 1.6 ml blood + 400 µl citrate."
+  },
+  {
+    q: "EDTA works as an anticoagulant by:",
+    opts: [
+      "Activating antithrombin III",
+      "Inhibiting glycolysis enzymes",
+      "Chelating Ca²⁺ ions making them unavailable for coagulation",
+      "Forming a complex with fibrinogen"
+    ],
+    ans: 2, source: "new",
+    exp: "EDTA (Ethylene Diamine Tetraacetic Acid) is a chelating agent that binds (chelates) Ca²⁺, making it unavailable and preventing coagulation."
+  },
+  {
+    q: "Heparin works as an anticoagulant by:",
+    opts: [
+      "Chelating calcium ions",
+      "Activating antithrombin III",
+      "Inhibiting glycolysis",
+      "Forming complexes with fibrin"
+    ],
+    ans: 1, source: "new",
+    exp: "Heparin activates antithrombin III, which then inhibits clotting factors. It is used for Blood Gases (ABG) and is found in arteries."
+  },
+  {
+    q: "EDTA tubes should NOT be used for which tests?",
+    opts: [
+      "CBC and Blood Group",
+      "HbA1C",
+      "Coagulation tests or electrolytes (Ca, Na)",
+      "ESR"
+    ],
+    ans: 2, source: "new",
+    exp: "EDTA chelates calcium, so it should NOT be used for electrolyte tests (Ca, Na) or coagulation tests."
+  },
+  {
+    q: "What is the correct order of draw (first to last) for vacuum tubes?",
+    opts: [
+      "EDTA → Citrate → Serum → Heparin → Fluoride",
+      "Citrate → Serum separator → Serum tube → Heparin → EDTA → Fluoride",
+      "Serum → Heparin → EDTA → Citrate → Fluoride",
+      "Fluoride → EDTA → Heparin → Serum → Citrate"
+    ],
+    ans: 1, source: "new",
+    exp: "Order of Draw: Citrate (light blue) → Serum separator (gold/tiger) → Serum tube (red) → Heparin (green) → EDTA (lavender) → Fluoride (gray)."
+  },
+
+  // ── SECTION: PIPETTES ──────────────────────────────────────────
+  { section: "Pipettes" },
+
+  {
+    q: "A pipette is used to measure and transfer:",
+    opts: ["Solid substances only", "Liquid substances only", "Both solid and liquid", "Gas substances"],
+    ans: 1, source: "new",
+    exp: "A pipette is a lab tool used to measure out or dispense (transport) small amounts of LIQUID — NOT solid."
+  },
+  {
+    q: "1 Liter (L) equals how many microliters (µl)?",
+    opts: ["100 µl", "1,000 µl", "10,000 µl", "1,000,000 µl"],
+    ans: 3, source: "new",
+    exp: "1 L = 1000 ml, and 1 ml = 1000 µl, so 1 L = 1,000,000 µl."
+  },
+  {
+    q: "Which pipette type is highly accurate, has a single graduation mark, and is used in titrations?",
+    opts: ["Graduated pipette", "Disposable/Transfer pipette", "Volumetric pipette", "Air Displacement micropipette"],
+    ans: 2, source: "new",
+    exp: "Volumetric Pipette: single graduation mark, highly accurate, typical volumes 20, 50, 100 mL, used in titrations."
+  },
+  {
+    q: "Which pipette is used for viscous or volatile liquids to avoid contamination?",
+    opts: ["Graduated pipette", "Volumetric pipette", "Air Displacement micropipette", "Positive Displacement micropipette"],
+    ans: 3, source: "new",
+    exp: "Positive Displacement Micropipettes are used for viscous or volatile liquids. They have a microsyringe-style tip with piston and capillary."
+  },
+  {
+    q: "For a volume of 200 µl, which micropipette tip color should be used?",
+    opts: ["White (10 µl)", "Yellow (100 µl or 200 µl)", "Blue (1000 µl)", "Green"],
+    ans: 1, source: "new",
+    exp: "For 20–200 µl range: Yellow tips (100 ul or 200 ul). For 100–1000 µl: Blue tips (1000 ul)."
+  },
+  {
+    q: "For a volume of 800 µl, which micropipette (P-series) should be used?",
+    opts: ["P10", "P100", "P1000", "P20"],
+    ans: 2, source: "new",
+    exp: "P1000 covers 100–1000 µl range. 800 µl falls within this range, so use P1000 with a blue tip."
+  },
+  {
+    q: "A Multichannel pipette differs from a Single channel pipette because it:",
+    opts: [
+      "Uses no tips",
+      "Aspirates liquid simultaneously into various channels using many disposable tips",
+      "Is always manual",
+      "Is disposable"
+    ],
+    ans: 1, source: "new",
+    exp: "Multichannel pipette uses many disposable tips and aspirates liquid simultaneously from the same well into various channels. It is accurate and efficient."
+  },
+  {
+    q: "Which statement is TRUE about Electronic pipettes compared to Manual pipettes?",
+    opts: [
+      "Electronic pipettes are more economical",
+      "Manual pipettes require no physical effort",
+      "Electronic pipettes save time and reduce errors, making them more accurate",
+      "Manual pipettes are more accurate"
+    ],
+    ans: 2, source: "new",
+    exp: "Electronic pipettes require no effort/force, save time, and reduce errors (more accurate). Manual pipettes use thumb effort and are the most economical but have user variance."
+  },
+
+  // ── SECTION: LAB TEST ABBREVIATIONS ──────────────────────────────────────────
+  { section: "Laboratory Test Abbreviations" },
+
+  {
+    q: "What does CBC stand for?",
+    opts: ["Complete Bone Count", "Complete Blood Count", "Cellular Blood Chemistry", "Coagulation Blood Count"],
+    ans: 1, source: "new",
+    exp: "CBC = Complete Blood Count. Uses whole blood collected in an EDTA tube. Performed in the Hematology unit."
+  },
+  {
+    q: "ESR stands for:",
+    opts: [
+      "Erythrocyte Sedimentation Rate",
+      "Enzyme Serum Reaction",
+      "Electrolyte Serum Ratio",
+      "Erythrocyte Suspension Rate"
+    ],
+    ans: 0, source: "new",
+    exp: "ESR = Erythrocyte Sedimentation Rate. Uses whole blood in ESR citrate tube (1:4 ratio). Hematology unit."
+  },
+  {
+    q: "LFT stands for and uses which sample?",
+    opts: [
+      "Lipid Function Test — whole blood",
+      "Liver Function Tests — serum from red tube",
+      "Lung Function Tests — plasma from EDTA",
+      "Lymphocyte Function Tests — urine"
+    ],
+    ans: 1, source: "new",
+    exp: "LFT = Liver Function Tests. Uses serum separated from red (plain) tube. Performed in Biochemistry."
+  },
+  {
+    q: "HbA1C uses which sample type?",
+    opts: [
+      "Serum from red tube",
+      "Plasma from citrate tube",
+      "Whole blood from EDTA tube",
+      "24-hour urine"
+    ],
+    ans: 2, source: "new",
+    exp: "HbA1C (Hemoglobin A1C) uses whole blood collected in an EDTA tube. Performed in Biochemistry."
+  },
+  {
+    q: "PT (Prothrombin Time) uses which sample?",
+    opts: [
+      "Whole blood in EDTA tube",
+      "Plasma from citrate tube (1:9 ratio)",
+      "Serum from red tube",
+      "24-hour urine"
+    ],
+    ans: 1, source: "new",
+    exp: "PT uses plasma separated from citrate tube with a blood:citrate ratio of 9:1. Performed in Hematology."
+  },
+  {
+    q: "Which of the following tests requires 24-hour urine collection?",
+    opts: ["Urinalysis", "Creatinine Clearance (Cr Cl)", "Culture & Sensitivity", "FOBT"],
+    ans: 1, source: "new",
+    exp: "Creatinine Clearance requires 24-hour urine collection AND serum from red tube. Both Parasitology and Biochemistry units are involved."
+  },
+  {
+    q: "Bilirubin samples must be protected from:",
+    opts: ["Heat", "Direct light", "Cold", "Movement"],
+    ans: 1, source: "new",
+    exp: "Bilirubin (Total and Direct) is photosensitive. Samples must be protected from direct light to prevent degradation."
+  },
+  {
+    q: "ACTH (Adrenocorticotropic Hormone) uses which sample?",
+    opts: [
+      "Serum from red tube",
+      "Whole blood from EDTA tube",
+      "Plasma from EDTA tube (collected at specific times)",
+      "24-hour urine"
+    ],
+    ans: 2, source: "new",
+    exp: "ACTH uses plasma separated from EDTA tube. It must be collected at specific times: 9:00 AM and 9:00 PM (due to diurnal variation)."
+  },
+  {
+    q: "Electrolytes (Na, K, Ca) should use which sample type?",
+    opts: [
+      "Plasma from EDTA tube",
+      "Plasma from citrate tube",
+      "Serum from red tube (NOT plasma)",
+      "Whole blood"
+    ],
+    ans: 2, source: "new",
+    exp: "Electrolytes (Na, K, Ca, Cl, Mg, etc.) use serum from red tube — NOT plasma, because anticoagulants like EDTA and citrate chelate calcium and affect electrolyte results."
+  },
+
+  // ── SECTION: PREPARATION ──────────────────────────────────────────
+  { section: "Preparation of Anticoagulant Solutions" },
+
+  {
+    q: "To prepare a 4% EDTA solution, how many grams of EDTA powder are dissolved in 100 ml distilled water?",
+    opts: ["2 gm", "3.8 gm", "4 gm", "10 gm"],
+    ans: 2, source: "pdf",
+    exp: "4 gm of EDTA powder is dissolved in 100 ml distilled water to make a 4% solution. 20 µl of this is then pipetted into clear vials and dried in a hot air oven at 60°C for 30 minutes."
+  },
+  {
+    q: "After preparing the EDTA vials, they are dried in a hot air oven at what temperature and for how long?",
+    opts: ["37°C for 60 min", "56°C for 20 min", "60°C for 30 min", "100°C for 10 min"],
+    ans: 2, source: "pdf",
+    exp: "The vials are placed open in a hot air oven at 60°C for 30 minutes for drying EDTA. After drying, they can be used for 1–2 ml blood sample."
+  },
+  {
+    q: "To prepare a 3.8% Sodium Citrate solution, how many grams of Trisodium Citrate are dissolved in 100 ml distilled water?",
+    opts: ["2 gm", "3.8 gm", "4 gm", "9 gm"],
+    ans: 1, source: "pdf",
+    exp: "3.8 gm of Trisodium Citrate dissolved in 100 ml distilled water makes a 3.8% solution."
+  },
+  {
+    q: "For preparing a PT tube, how much citrate solution is pipetted into the vial?",
+    opts: ["20 µl", "200 µl", "400 µl", "1000 µl"],
+    ans: 1, source: "pdf",
+    exp: "200 µl of citrate solution per vial for PT (then add 1.8 ml blood from syringe = 9:1 ratio)."
+  },
+  {
+    q: "For preparing an ESR tube, how much citrate solution is pipetted into the vial?",
+    opts: ["20 µl", "200 µl", "400 µl", "800 µl"],
+    ans: 2, source: "pdf",
+    exp: "400 µl of citrate solution per vial for ESR (then add 1.6 ml blood = 4:1 ratio)."
+  }
+
+];
+
+// State
+let correct = 0, wrong = 0, answered = 0;
+const total = questions.filter(q => q.q).length;
+
+function updateScore() {
+  document.getElementById('scoreCorrect').textContent = correct;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.getElementById('scoreTotal').textContent = answered;
+  document.getElementById('progressText').textContent = `${answered} / ${total}`;
+  document.getElementById('progressBar').style.width = `${(answered / total) * 100}%`;
+
+  if (answered === total) showResults();
+}
+
+function showResults() {
+  const pct = Math.round((correct / total) * 100);
+  let grade = '', color = '';
+  if (pct >= 90) { grade = '🏆 Excellent!'; color = '#f1c40f'; }
+  else if (pct >= 75) { grade = '✅ Very Good!'; color = '#2ecc71'; }
+  else if (pct >= 60) { grade = '👍 Good'; color = '#3498db'; }
+  else { grade = '📚 Keep Studying'; color = '#e74c3c'; }
+
+  const panel = document.createElement('div');
+  panel.className = 'results-panel';
+  panel.innerHTML = `
+    <h2>Quiz Complete!</h2>
+    <div class="big-score">${correct}<span> / ${total}</span></div>
+    <div class="score-grade" style="color:${color}">${grade} — ${pct}%</div>
+    <p style="color:#aaa; margin-bottom:16px;">Wrong answers: ${wrong} | Skipped: ${total - answered}</p>
+    <button class="restart-btn" onclick="location.reload()">🔄 Restart Quiz</button>
+  `;
+  document.getElementById('quizContainer').appendChild(panel);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Build quiz
+const container = document.getElementById('quizContainer');
+let qNum = 0;
+
+questions.forEach((item) => {
+  if (item.section) {
+    const sec = document.createElement('div');
+    sec.className = 'section-title';
+    sec.textContent = item.section;
+    container.appendChild(sec);
+    return;
+  }
+
+  qNum++;
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.style.animationDelay = `${qNum * 0.03}s`;
+
+  const badge = item.source === 'pdf'
+    ? `<span class="badge-pdf">PDF</span>`
+    : `<span class="badge-new">NEW</span>`;
+
+  const qText = item.q.replace(/\n/g, '<br>');
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-num">Q${qNum}</div>
+      <div class="q-text">${qText}</div>
+      <div class="q-source">${badge}</div>
+    </div>
+    <div class="options" id="opts-${qNum}"></div>
+    <div class="feedback" id="fb-${qNum}"></div>
+  `;
+
+  const optsDiv = card.querySelector(`#opts-${qNum}`);
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+
+  item.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span> ${opt}`;
+    btn.addEventListener('click', () => handleAnswer(btn, i, item, qNum, optsDiv));
+    optsDiv.appendChild(btn);
+  });
+
+  container.appendChild(card);
+});
+
+function handleAnswer(btn, chosen, item, qNum, optsDiv) {
+  const allBtns = optsDiv.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById(`fb-${qNum}`);
+
+  if (chosen === item.ans) {
+    btn.classList.add('correct');
+    fb.className = 'feedback correct';
+    fb.innerHTML = `✅ <strong>Correct!</strong> ${item.exp}`;
+    correct++;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[item.ans].classList.add('reveal-correct');
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `❌ <strong>Wrong.</strong> The correct answer is <strong>${['A','B','C','D','E'][item.ans]}</strong>. ${item.exp}`;
+    wrong++;
+  }
+
+  answered++;
+  updateScore();
+}
+
+updateScore();
+</script>
+</body>
+</html>
